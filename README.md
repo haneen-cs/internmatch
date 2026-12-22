@@ -268,7 +268,6 @@ The project includes several security-related measures:
 Potential enhancements include:
 
 - Email notifications for application status updates.
-- Advanced internship recommendations using machine learning.
 - Integration with external job and internship platforms.
 - Interview scheduling between companies and students.
 - More detailed university placement analytics.
@@ -277,10 +276,10 @@ Potential enhancements include:
 
 ## Team
 
-- **Rosy Mohamed Nabil Mahrous**
 - **Haneen Wagdi Saber Ahmed**
+- **Rosy Mohamed Nabil Mahrous**
 
-Developed as part of the **Network and Web Programming Project (Phase I & II)**.
+Developed as part of the **Network and Web Programming Project **.
 
 ---
 
