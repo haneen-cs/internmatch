@@ -6,6 +6,45 @@ import database
 import json
 import re
 
+def parse_skills(raw):
+    if isinstance(raw, list):
+        items = raw
+    elif isinstance(raw, str):
+        raw_stripped = raw.strip()
+        if not raw_stripped:
+            return []
+        try:
+            parsed = json.loads(raw_stripped)
+            items = parsed if isinstance(parsed, list) else raw_stripped.split(",")
+        except (json.JSONDecodeError, TypeError):
+            items = raw_stripped.split(",")
+    else:
+        return []
+
+    seen = set()
+    cleaned = []
+    for item in items:
+        text = str(item).strip()
+        key = text.lower()
+        if text and key not in seen:
+            seen.add(key)
+            cleaned.append(text)
+    return cleaned
+
+
+def calculate_match(student_skills, required_skills):
+    student_list = parse_skills(student_skills)
+    req_list = parse_skills(required_skills)
+
+    if not req_list:
+        return 100, []
+
+    student_norm = {s.lower() for s in student_list}
+    matched_count = sum(1 for s in req_list if s.lower() in student_norm)
+    missing = [s for s in req_list if s.lower() not in student_norm]
+    score = round((matched_count / len(req_list)) * 100)
+    return score, missing
+
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
