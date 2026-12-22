@@ -78,7 +78,7 @@ def signup(req: AuthRequest):
     try:
         profile_data = "{}"
         if req.role == "STUDENT":
-            skills_list = [s.strip() for s in req.skills.split(",") if s.strip()]
+            skills_list = parse_skills(req.skills)
             profile_data = json.dumps({"skills": skills_list, "links": {}, "cv": None})
 
         approval_status = "Pending" if req.role == "UNIVERSITY" else "Approved"
@@ -116,39 +116,73 @@ def login(req: AuthRequest):
         }
     raise HTTPException(status_code=401, detail="Invalid credentials")
 
+class ProfileUpdate(BaseModel):
+    user_id: int
+    profile_data: Dict[str, Any]
+
 @app.post("/api/profile/update")
 def update_profile(req: ProfileUpdate):
     conn = database.get_db_connection()
-    conn.execute("UPDATE users SET profile_data = ? WHERE id = ?", (json.dumps(req.profile_data), req.user_id))
+
+    profile_data = dict(req.profile_data)
+    if "skills" in profile_data:
+        profile_data["skills"] = parse_skills(profile_data["skills"])
+
+    conn.execute(
+        "UPDATE users SET profile_data = ? WHERE id = ?",
+        (json.dumps(profile_data), req.user_id)
+    )
+
+    # Also recalculate match_score on internships this student already applied to
+    existing_apps = conn.execute("""
+        SELECT a.id, i.required_skills
+        FROM applications a
+        JOIN internships i ON a.internship_id = i.id
+        WHERE a.student_id = ?
+    """, (req.user_id,)).fetchall()
+
+    student_skills = parse_skills(profile_data.get("skills", []))
+    for app_row in existing_apps:
+        new_score, _ = calculate_match(student_skills, app_row["required_skills"])
+        conn.execute(
+            "UPDATE applications SET match_score = ? WHERE id = ?",
+            (new_score, app_row["id"])
+        )
+
     conn.commit()
     conn.close()
-    return {"success": True, "profile": req.profile_data}
+    return {"success": True, "profile": profile_data}
 
 @app.get("/api/internships/match/{student_id}")
 def get_matches(student_id: int):
     conn = database.get_db_connection()
     student = conn.execute("SELECT profile_data FROM users WHERE id = ?", (student_id,)).fetchone()
+    if not student:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Student not found.")
+
     applied_rows = conn.execute("SELECT internship_id FROM applications WHERE student_id = ?", (student_id,)).fetchall()
     applied_ids = [row['internship_id'] for row in applied_rows]
     internships = conn.execute("SELECT * FROM internships WHERE status = 'Active'").fetchall()
     conn.close()
 
-    student_skills = set(json.loads(student['profile_data']).get('skills', []))
+    student_profile = json.loads(student['profile_data'] or "{}")
+    student_skills = parse_skills(student_profile.get('skills', []))
     results = []
 
     for item in internships:
         if item['id'] in applied_ids:
-            continue 
-        req_skills = set(json.loads(item['required_skills']))
-        match_score = (len(student_skills.intersection(req_skills)) / len(req_skills)) * 100 if req_skills else 0
-        
+            continue
+
+        match_score, missing_skills = calculate_match(student_skills, item['required_skills'])
+
         results.append({
             "id": item['id'],
             "company_name": item['company_name'],
             "title": item['title'],
             "description": item['description'],
-            "match_score": round(match_score, 1),
-            "missing": list(req_skills.difference(student_skills)),
+            "match_score": match_score,
+            "missing": missing_skills,
             "custom_questions": json.loads(item['custom_questions'] or "[]")
         })
     results.sort(key=lambda x: x['match_score'], reverse=True)
@@ -193,8 +227,19 @@ class ApplyRequest(BaseModel):
 @app.post("/api/apply")
 def apply_internship(req: ApplyRequest):
     conn = database.get_db_connection()
+    student = conn.execute("SELECT profile_data FROM users WHERE id = ?", (req.student_id,)).fetchone()
+    internship = conn.execute("SELECT required_skills FROM internships WHERE id = ?", (req.internship_id,)).fetchone()
+
+    if not student or not internship:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Student or internship not found.")
+
+    profile = json.loads(student['profile_data'] or "{}")
+    student_skills = parse_skills(profile.get('skills', []))
+    match_score, _ = calculate_match(student_skills, internship['required_skills'])
+
     conn.execute('''INSERT INTO applications (student_id, internship_id, cv_link, cover_letter, match_score, custom_answers) VALUES (?, ?, ?, ?, ?, ?)''', 
-        (req.student_id, req.internship_id, req.cv_link, req.cover_letter, req.match_score, req.custom_answers))
+        (req.student_id, req.internship_id, req.cv_link, req.cover_letter, match_score, req.custom_answers))
     conn.execute("DELETE FROM saved_internships WHERE student_id = ? AND internship_id = ?", (req.student_id, req.internship_id))
     conn.commit()
     conn.close()
@@ -215,12 +260,28 @@ class PostInternshipRequest(BaseModel):
 @app.post("/api/company/internships")
 def post_internship(req: PostInternshipRequest):
     conn = database.get_db_connection()
-    conn.execute('''INSERT INTO internships (company_id, company_name, title, description, required_skills, deadline, work_type, custom_questions)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)''', 
-                 (req.company_id, req.company_name, req.title, req.description, req.required_skills, req.deadline, req.work_type, req.custom_questions))
-    conn.commit()
-    conn.close()
-    return {"success": True}
+    try:
+        conn.execute(
+            '''INSERT INTO internships (company_id, company_name, title, description, required_skills, deadline, work_type, custom_questions, status)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+            (
+                req.company_id,
+                req.company_name,
+                req.title.strip(),
+                req.description,
+                json.dumps(parse_skills(req.required_skills)),
+                req.deadline,
+                req.work_type,
+                req.custom_questions,
+                "Active"
+            )
+        )
+        conn.commit()
+        return {"success": True}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Database insert failed: {str(e)}")
+    finally:
+        conn.close()
 
 @app.get("/api/company/internships/{company_id}")
 def get_company_internships(company_id: int):
