@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>InternMatch | Welcome</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- GLOBAL TOP NAVIGATION -->
+    <nav class="top-nav">
+        <h2 class="logo-text">InternMatch</h2>
+        <div class="nav-links">
+            <a href="#" onclick="showSection('auth')">Auth</a>
+            <a href="#" onclick="showSection('about')">About Us</a>
+            <a href="#" onclick="showSection('how')">How It Works</a>
+            <a href="#" onclick="showSection('contact')">Contact Us</a>
+            <a href="#" onclick="showSection('faq')">FAQs</a>
+        </div>
+    </nav>
+
+    <!-- AUTHENTICATION SECTION -->
+    <div class="container page-section active" id="auth">
+        <div class="auth-box">
+            <h2 class="auth-title">Welcome to InternMatch</h2>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchAuthMode('login')">Log In</button>
+                <button class="tab-btn" onclick="switchAuthMode('signup')">Sign Up</button>
+            </div>
+            <form id="authForm">
+                <input type="hidden" id="authMode" value="login">
+                
+                <label>Role:</label>
+                <select id="role" onchange="toggleStudentFields()">
+                    <option value="STUDENT">Student</option>
+                    <option value="COMPANY">Company</option>
+                    <option value="UNIVERSITY">University</option>
+                    <option value="ADMIN">System Admin</option>
+                </select>
+
+                <div id="signupFields" style="display:none;">
+                    <label>Full Name / Org Name:</label>
+                    <input type="text" id="name" placeholder="John Doe">
+                    <div id="studentSkillsBox">
+                        <label>Skills (Comma separated):</label>
+                        <input type="text" id="skills" placeholder="Python, HTML, Marketing">
+                    </div>
+                </div>
+
+                <label>Email:</label>
+                <input type="email" id="email" required placeholder="email@test.com">
+                
+                <label>Password:</label>
+                <input type="password" id="password" required placeholder="••••••••">
+                
+                <button type="submit" class="btn auth-btn">Continue</button>
+                <p id="authMsg" class="msg"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- GENERAL PAGES -->
+    <div class="container page-section" id="about">
+        <div class="general-content info-page">
+            <span class="info-badge">About InternMatch</span>
+            <h2>Bridging the Gap Between Ambition and Opportunity</h2>
+            <p class="info-lead">
+                InternMatch is an intelligent internship matching platform built to connect ambitious university students with forward-thinking companies—eliminating guesswork and streamlining the entire hiring journey.
+            </p>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>Smart Skill Matching</h3>
+                    <p>Our matching engine calculates real-time compatibility scores and highlights missing skills so students know exactly where they stand.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Built-in AI Career Mentor</h3>
+                    <p>Students get 24/7 guidance on CV improvements, cover letters, skill gaps, and interview prep directly inside their dashboard.</p>
+                </div>
+                <div class="info-card">
+                    <h3>University Oversight</h3>
+                    <p>Verified universities can track student applications, monitor placement progress, and support their cohorts from one centralized portal.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container page-section" id="how">
+        <div class="general-content info-page">
+            <span class="info-badge">How It Works</span>
+            <h2>From Sign-Up to Offer in 4 Simple Steps</h2>
+            <p class="info-lead">Whether you are a student hunting for your first role or a company building your next intern class, getting started takes minutes.</p>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-num">1</div>
+                    <h3>Create Your Account</h3>
+                    <p>Sign up as a Student, Company, or University. Students add their skills, CV, and LinkedIn/GitHub links.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">2</div>
+                    <h3>Get Matched Instantly</h3>
+                    <p>Students receive ranked internship recommendations with percentage match scores and missing-skill insights.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">3</div>
+                    <h3>Prepare & Apply</h3>
+                    <p>Use the AI Internship Mentor to polish your application, answer company questions, and submit in one click.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">4</div>
+                    <h3>Track & Get Hired</h3>
+                    <p>Companies review ranked applicants and update statuses in real time while students and universities track every milestone.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container page-section" id="contact">
+        <div class="general-content info-page">
+            <span class="info-badge">Contact Us</span>
+            <h2>We'd Love to Hear From You</h2>
+            <p class="info-lead">Have a question about university verification, company partnerships, or technical support? Reach out to our team.</p>
+            <div class="contact-layout">
+                <div class="contact-details">
+                    <div class="contact-item">
+                        <strong>General Support</strong>
+                        <p>support@internmatch.org</p>
+                    </div>
+                    <div class="contact-item">
+                        <strong>University Partnerships</strong>
+                        <p>universities@internmatch.org</p>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Office Hours</strong>
+                        <p>Sunday – Thursday, 9:00 AM – 5:00 PM (EET)</p>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Location</strong>
+                        <p>Cairo, Egypt</p>
+                    </div>
+                </div>
+                <form class="contact-form" onsubmit="event.preventDefault(); alert('Thank you! Your message has been sent to the InternMatch team.'); this.reset();">
+                    <input type="text" placeholder="Your Full Name" required>
+                    <input type="email" placeholder="Your Email Address" required>
+                    <textarea rows="4" placeholder="How can we help you?" required></textarea>
+                    <button type="submit" class="btn">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="container page-section" id="faq">
+        <div class="general-content info-page">
+            <span class="info-badge">FAQs</span>
+            <h2>Frequently Asked Questions</h2>
+            <p class="info-lead">Quick answers to the most common questions about using InternMatch.</p>
+            <div class="faq-list">
+                <details class="faq-item" open>
+                    <summary>Is InternMatch free for students?</summary>
+                    <p>Yes! Creating a profile, viewing AI-matched internships, applying to roles, and chatting with the AI Career Mentor are completely free for students.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>How is my internship match score calculated?</summary>
+                    <p>We compare the skills listed on your student profile against the required skills for each active internship. You also see any missing skills so you know what to learn next.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>How do universities get access to their students' data?</summary>
+                    <p>After a university registers, a System Admin reviews and approves the account. Once approved, the university automatically sees students whose email domain matches the university's domain.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Can companies add custom questions to their internship applications?</summary>
+                    <p>Yes. When posting an internship, companies can attach custom text, single-choice (radio), or multiple-choice (checkbox) questions for applicants to answer.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Can I update my CV and skills after signing up?</summary>
+                    <p>Absolutely. Log into your Student Dashboard, open the Profile tab, and update your skills, profile picture, PDF resume, and portfolio links at any time.</p>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

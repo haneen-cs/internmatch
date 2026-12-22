@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard | InternMatch</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- GLOBAL TOP NAVIGATION (Persisted in Dashboard) -->
+    <nav class="top-nav">
+        <h2 class="logo-text">InternMatch</h2>
+        <div class="nav-links">
+            <a href="index.html">Auth</a>
+            <a href="index.html">About Us</a>
+            <a href="index.html">How It Works</a>
+            <a href="index.html">Contact Us</a>
+            <a href="index.html">FAQs</a>
+        </div>
+    </nav>
+
+    <!-- DASHBOARD LAYOUT -->
+    <div class="dashboard">
+        <aside class="sidebar" id="sidebar">
+            <!-- Populated via JS -->
+        </aside>
+        
+        <main class="content">
+            <header>
+                <h1 id="welcomeText">Welcome</h1>
+                <button onclick="logout()" class="btn-outline" style="color: black;">Log Out</button>
+            </header>
+            
+            <div id="mainContent">
+                <!-- Dynamic Content Loads Here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Student Application Modal -->
+    <div id="applyModal" class="modal">
+        <div class="modal-content" style="max-width: 500px; max-height: 90vh; overflow-y: auto;">
+            <h2>Apply for <span id="modalJobTitle"></span></h2>
+            <p>Please provide the required external documents.</p>
+            <input type="hidden" id="modalInternshipId">
+            <input type="hidden" id="modalMatchScore">
+            
+            <label>CV / Resume Link (Or Use Profile CV):</label>
+            <input type="url" id="cvLink" required placeholder="https://...">
+            
+            <label>Cover Letter / Additional Info:</label>
+            <textarea id="coverLetter" rows="3" required></textarea>
+            
+            <!-- Dynamic Custom Questions Render Here -->
+            <div id="customQuestionsContainer" style="margin-top: 15px; border-top: 1px solid #e2e8f0; padding-top: 15px;"></div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button onclick="submitApplication()" class="btn">Confirm Application</button>
+                <button onclick="closeModal('applyModal')" class="btn-outline" style="color: black;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Company: View Student Profile Modal (Read Only) -->
+    <div id="studentProfileModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 id="viewStudentName">Student Profile</h2>
+                <button onclick="closeModal('studentProfileModal')" class="btn-outline" style="color: black; border: none; font-size: 1.5rem;">&times;</button>
+            </div>
+            <div id="viewStudentContent"></div>
+        </div>
+    </div>
+
+    <!-- AI MENTOR FLOATING BUTTON & POPUP -->
+    <button id="mentorFab" class="mentor-fab" style="display: none;" onclick="toggleMentorChat()" aria-label="Open AI Career Mentor" title="AI Internship Mentor">
+        <!-- Chat / Mentor Icon (SVG) -->
+        <svg id="mentorIconOpen" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            <path d="M8 10h8"></path>
+            <path d="M8 14h4"></path>
+        </svg>
+        <!-- Close Icon (SVG) -->
+        <svg id="mentorIconClose" style="display:none;" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+    </button>
+
+    <div id="mentorChatPopup" class="mentor-popup">
+        <div class="mentor-header">
+            <div class="mentor-header-info">
+                <div class="mentor-avatar">AI</div>
+                <div>
+                    <h4>Internship Mentor</h4>
+                    <span>Career & Application Coach</span>
+                </div>
+            </div>
+            <button class="mentor-close-btn" onclick="toggleMentorChat()" aria-label="Close chat">&times;</button>
+        </div>
+
+        <div id="mentorMessages" class="mentor-messages">
+            <div class="mentor-msg bot">
+                Hi! I'm your <strong>InternMatch Career Mentor</strong>. Ask me to review your CV, draft a cover letter, prep for interviews, or help bridge missing skills for an internship!
+            </div>
+        </div>
+
+        <form id="mentorForm" class="mentor-input-area" onsubmit="sendMentorMessage(event)">
+            <input type="text" id="mentorInput" placeholder="Ask about CVs, cover letters, interviews..." autocomplete="off" required>
+            <button type="submit" id="mentorSendBtn" aria-label="Send message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </form>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
