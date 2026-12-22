@@ -448,26 +448,56 @@ function removeCv() {
     document.getElementById('cvInput').value = '';
 }
 
-// Existing Skill Handlers
+// Existing Skill Handlers (case-insensitive duplicate check)
 function addSkill() {
     const s = document.getElementById('newSkill').value.trim();
-    if(s && !currentProfileSkills.includes(s)) { currentProfileSkills.push(s); renderProfileForm(); }
+    const exists = currentProfileSkills.some(sk => sk.toLowerCase() === s.toLowerCase());
+    if (s && !exists) {
+        currentProfileSkills.push(s);
+        renderProfileForm();
+    }
 }
-function removeSkill(s) { currentProfileSkills = currentProfileSkills.filter(sk => sk !== s); renderProfileForm(); }
+function removeSkill(s) {
+    currentProfileSkills = currentProfileSkills.filter(sk => sk !== s);
+    renderProfileForm();
+}
 
-// Save Profile (No changes needed to backend fetch structure)
+// Save Profile (catches failed saves, handles un-added input, syncs backend response)
 async function saveProfile() {
+    const pendingSkill = document.getElementById('newSkill')?.value.trim();
+    if (pendingSkill && !currentProfileSkills.some(sk => sk.toLowerCase() === pendingSkill.toLowerCase())) {
+        currentProfileSkills.push(pendingSkill);
+    }
+
     user.profile.skills = currentProfileSkills;
-    if(!user.profile.links) user.profile.links = {};
+    if (!user.profile.links) user.profile.links = {};
     user.profile.links.linkedin = document.getElementById('profLinkedin').value;
     user.profile.links.github = document.getElementById('profGithub').value;
-    
-    await fetch(`${API_URL}/profile/update`, {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({user_id: user.id, profile_data: user.profile})
-    });
-    localStorage.setItem('user', JSON.stringify(user));
-    alert("Profile saved successfully!");
+
+    try {
+        const res = await fetch(`${API_URL}/profile/update`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: user.id, profile_data: user.profile })
+        });
+
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            alert(err.detail || "Failed to save profile. Make sure the backend is running.");
+            return;
+        }
+
+        const data = await res.json();
+        if (data.profile) {
+            user.profile = data.profile;
+            currentProfileSkills = [...(data.profile.skills || [])];
+        }
+        localStorage.setItem('user', JSON.stringify(user));
+        renderProfileForm();
+        alert("Profile saved successfully!");
+    } catch (err) {
+        alert("Could not reach the server. Profile was NOT saved.");
+    }
 }
 
 
@@ -579,7 +609,8 @@ function renderPostForm() {
 
 function addCompSkill() {
     const s = document.getElementById('newCompSkill').value.trim();
-    if(s && !compSkills.includes(s)) { compSkills.push(s); renderPostForm(); }
+    const exists = compSkills.some(skill => skill.toLowerCase() === s.toLowerCase());
+    if (s && !exists) { compSkills.push(s); renderPostForm(); }
 }
 function removeCompSkill(s) { compSkills = compSkills.filter(skill => skill !== s); renderPostForm(); }
 function addQuestion(type) { compQuestions.push({title: '', type: type, options: []}); renderPostForm(); }
@@ -593,23 +624,41 @@ function removeQOption(qIdx, oIdx) { compQuestions[qIdx].options.splice(oIdx, 1)
 
 async function submitInternship() {
     const payload = {
-        company_id: user.id,
-        company_name: user.name,
-        title: document.getElementById('postTitle').value,
-        description: document.getElementById('postDesc').value,
+        company_id: Number(user.id),
+        company_name: user.name || "",
+        title: document.getElementById('postTitle').value.trim(),
+        description: document.getElementById('postDesc').value.trim(),
         required_skills: JSON.stringify(compSkills),
-        deadline: document.getElementById('postDeadline').value,
+        deadline: document.getElementById('postDeadline').value || "",
         work_type: document.getElementById('postType').value,
         custom_questions: JSON.stringify(compQuestions)
     };
 
-    if(!payload.title || compSkills.length === 0) return alert("Title and at least one skill are required.");
+    if (!payload.title || compSkills.length === 0) {
+        return alert("Title and at least one skill are required.");
+    }
 
-    await fetch(`${API_URL}/company/internships`, {
-        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
-    });
-    alert("Internship posted successfully!");
-    loadPostInternship(); // Clear form
+    try {
+        const res = await fetch(`${API_URL}/company/internships`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            const msg = typeof err.detail === 'string'
+                ? err.detail
+                : JSON.stringify(err.detail || "Failed to post internship.");
+            alert("Could not post internship: " + msg);
+            return;
+        }
+
+        alert("Internship posted successfully!");
+        loadCompanyDashboard();
+    } catch (err) {
+        alert("Could not reach the server. Internship was NOT posted.");
+    }
 }
 
 async function loadViewApplicants() {
