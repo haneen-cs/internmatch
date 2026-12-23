@@ -69,14 +69,16 @@ This helps students discover relevant opportunities and understand which skills 
 
 ## Project Structure
 
+
 ```text
 internmatch/
-├── index.html              # Landing page (Auth, About, How It Works, Contact, FAQs)
-├── portal.html             # Role-based dashboard and AI Mentor widget
-├── css/
-│   └── style.css           # Layout, components, responsive rules, Dark Mode
-├── js/
-│   └── app.js              # Authentication, validation, dashboards, theme & AI chat
+├── frontend/
+│   ├── index.html          # Landing page (Auth, About, How It Works, Contact, FAQs)
+│   ├── portal.html         # Role-based dashboard and AI Mentor widget
+│   ├── css/
+│   │   └── style.css       # Layout, components, responsive rules, Dark Mode
+│   └── js/
+│       └── app.js          # Authentication, validation, dashboards, theme & AI chat
 ├── backend/
 │   ├── main.py             # FastAPI endpoints and server-side validation
 │   ├── database.py         # SQLite schema, migrations and seed data
@@ -274,14 +276,6 @@ Potential enhancements include:
 
 ---
 
-## Team
-
-- **Haneen Wagdi Saber Ahmed**
-- **Rosy Mohamed Nabil Mahrous**
-
-Developed as part of the **Network and Web Programming Project **.
-
----
 
 ## License
 
