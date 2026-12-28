@@ -129,6 +129,15 @@ Screenshots of the platform's main interfaces:
 
 ---
 
+
+## Project Demo
+
+Watch the full demonstration of InternMatch:
+
+[Watch InternMatch Demo](PASTE_YOUR_GITHUB_VIDEO_URL_HERE)
+
+---
+
 ## Getting Started
 
 ### 1. Prerequisites
